@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MathAid – Interactive Wireframe</title>
+<style>
+  :root{
+    --bg:#f7f7fb;--card:#ffffff;--text:#1f2937;--muted:#6b7280;--brand:#2563eb;--brand-2:#0ea5e9;--ok:#16a34a;--warn:#eab308;--error:#dc2626;--border:#e5e7eb;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);}
+  a{color:inherit}
+  .app{max-width:1100px;margin:0 auto;padding:16px 20px 64px}
+  header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .bot{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;color:white;font-weight:700}
+  .title{font-weight:800;font-size:20px;letter-spacing:.2px}
+  .hamburger{border:1px solid var(--border);background:var(--card);border-radius:10px;padding:10px 12px;cursor:pointer}
+  .hamburger:focus{outline:3px solid #93c5fd}
+  nav.menu{position:absolute;right:20px;top:60px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.08);min-width:230px;display:none}
+  nav.menu[aria-hidden="false"]{display:block}
+  nav.menu a{display:block;padding:12px 14px;text-decoration:none;color:var(--text)}
+  nav.menu a:hover,nav.menu a:focus{background:#eff6ff;outline:none}
+  .skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+  .skip-link:focus{position:static;width:auto;height:auto;padding:8px 12px;background:#fff;border:2px solid #000;border-radius:8px}
+  main{display:grid;gap:14px}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* Cards & grids */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px}
+  .grid{display:grid;gap:16px}
+  .grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:800px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+
+  /* Buttons & inputs */
+  button,.btn{cursor:pointer;border:1px solid var(--border);background:var(--card);padding:10px 14px;border-radius:10px;font-weight:600}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.warning{background:var(--warn);border-color:var(--warn)}
+  input[type="text"],input[type="email"],input[type="password"],select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+  label{font-size:14px;color:var(--muted)}
+  .stack{display:grid;gap:10px}
+
+  /* Icon tiles */
+  .tile{display:grid;grid-template-rows:auto 1fr;gap:10px;align-items:center;justify-items:start;border:1px dashed var(--border);border-radius:14px;padding:14px;background:#fff}
+  .tile h3{margin:0;font-size:16px}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse}
+  th,td{border-bottom:1px solid var(--border);text-align:left;padding:10px 8px}
+  th{font-size:13px;color:var(--muted);font-weight:700}
+  tr[aria-current="true"]{background:#f0f9ff}
+
+  /* Roadmap */
+  .road{position:relative;height:220px;background:repeating-linear-gradient(90deg,#f9fafb 0 12px,#f3f4f6 12px 24px);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .node{position:absolute;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid var(--brand);display:grid;place-items:center;font-weight:800}
+  .node.done{background:#dbeafe}
+  .node.lock{border-color:#94a3b8}
+  .star{position:absolute;width:10px;height:10px;background:#fde68a;border-radius:50%}
+
+  /* Quiz */
+  .choices{display:grid;gap:10px;margin:12px 0}
+  .choice{display:flex;align-items:center;gap:10px;border:1px solid var(--border);padding:10px;border-radius:10px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111827;color:#fff;padding:10px 14px;border-radius:10px;display:none}
+  .toast.show{display:block}
+
+  footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app">
+  <header>
+    <div class="brand" aria-label="MathAid Home (click to open menu)">
+      <div class="bot" aria-hidden="true">🤖</div>
+      <div class="title">MathAid · AI‑Assisted Tutoring</div>
+    </div>
+    <button id="menuBtn" class="hamburger" aria-haspopup="true" aria-expanded="false" aria-controls="menu">☰ <span class="sr-only">Menu</span></button>
+    <nav id="menu" class="menu" aria-hidden="true" role="menu">
+      <a href="#home" data-nav="home" role="menuitem">Home</a>
+      <a href="#progress" data-nav="progress" role="menuitem">Progress</a>
+      <a href="#roadmap" data-nav="roadmap" role="menuitem">Roadmap</a>
+      <a href="#quiz" data-nav="quiz" role="menuitem">Practice / Quiz</a>
+      <a href="#leaderboard" data-nav="leaderboard" role="menuitem">Leaderboard</a>
+      <a href="#discussions" data-nav="discussions" role="menuitem">Discussions</a>
+      <a href="#profile" data-nav="profile" role="menuitem">Profile</a>
+      <a href="#login" data-nav="login" role="menuitem">Log out</a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- LOGIN -->
+    <section id="login" class="screen active" aria-label="Login">
+      <div class="grid cols-2">
+        <div class="card stack">
+          <h1>Welcome back</h1>
+          <p class="muted">Log in to continue your journey.</p>
+          <div class="stack">
+            <label for="lemail">Email or Username</label>
+            <input id="lemail" type="email" placeholder="student@example.com" />
+            <label for="lpass">Password</label>
+            <input id="lpass" type="password" placeholder="••••••••" />
+            <button class="btn primary" data-nav="home">Log In</button>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn ghost" data-nav="signup" aria-label="Sign up">New here? Sign Up</button>
+              <button class="btn ghost" aria-label="Forgot password">Forgot Password?</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 style="margin-top:0">About MathAid</h2>
+          <p>An interactive algebra tutor with adaptive practice, progress tracking, and friendly competition. (Prototype — navigation only.)</p>
+          <ul>
+            <li>Accessible UI (keyboard & contrast friendly)</li>
+            <li>Student, Parent, and Teacher features (future)</li>
+            <li>Demo screens: Home, Profile, Progress, Roadmap, Quiz, Leaderboard, Discussions</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNUP -->
+    <section id="signup" class="screen" aria-label="Sign up">
+      <div class="card grid cols-2">
+        <div class="stack">
+          <h1>Create your MathAid account</h1>
+          <label for="sun">Username</label>
+          <input id="sun" type="text" placeholder="penguin42" />
+          <label for="sem">Email</label>
+          <input id="sem" type="email" placeholder="you@example.com" />
+          <label for="spw">Password</label>
+          <input id="spw" type="password" placeholder="••••••••" />
+          <label for="spw2">Confirm Password</label>
+          <input id="spw2" type="password" placeholder="••••••••" />
+          <button class="btn primary" data-nav="home">Sign Up</button>
+          <button class="btn ghost" data-nav="login">Already have an account? Log In</button>
+        </div>
+        <div class="stack">
+          <h2 style="margin-top:0">AODA Notes</h2>
+          <p>This prototype uses semantic headings, labeled inputs, visible focus states, and high‑contrast defaults.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOME -->
+    <section id="home" class="screen" aria-label="Student Home">
+      <div class="grid cols-3">
+        <button class="tile" data-nav="discussions" aria-label="Open discussions">
+          <h3>Discussions</h3>
+          <p class="muted">Ask and answer questions</p>
+        </button>
+        <button class="tile" data-nav="quiz" aria-label="Ask AI tutor (placeholder)">
+          <h3>Ask AI Tutor</h3>
+          <p class="muted">Chatbot (future)</p>
+        </button>
+        <button class="tile" data-nav="roadmap" aria-label="Open roadmap">
+          <h3>Roadmap</h3>
+          <p class="muted">Your learning path</p>
+        </button>
+        <button class="tile" data-nav="progress" aria-label="View progress">
+          <h3>View Progress</h3>
+          <p class="muted">Achievements & graph</p>
+        </button>
+        <button class="tile" data-nav="quiz" aria-label="Start practice">
+          <h3>Practice Session</h3>
+          <p class="muted">10 adaptive questions</p>
+        </button>
+        <button class="tile" data-nav="profile" aria-label="Open profile">
+          <h3>Profile</h3>
+          <p class="muted">Edit details & privacy</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="screen" aria-label="Profile">
+      <div class="card grid cols-2">
+        <div class="stack">
+          <h1>Your Student Profile</h1>
+          <label for="pname">Username</label>
+          <input id="pname" type="text" value="Penguin" />
+          <label for="pemail">Email</label>
+          <input id="pemail" type="email" value="penguin@example.com" />
+          <div class="stack">
+            <span style="font-weight:600">Select Grade</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <label><input type="radio" name="grade" checked/> 9</label>
+              <label><input type="radio" name="grade"/> 10</label>
+              <label><input type="radio" name="grade"/> 11</label>
+              <label><input type="radio" name="grade"/> 12</label>
+            </div>
+          </div>
+          <label><input id="priv" type="checkbox" /> Make profile public</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn">Change Password</button>
+            <button class="btn primary" id="saveProfile">Save</button>
+            <button class="btn ghost" data-nav="home">Back to Home</button>
+          </div>
+        </div>
+        <div class="stack">
+          <h2 style="margin-top:0">Avatar</h2>
+          <div class="card" style="height:160px;display:grid;place-items:center;border-style:dashed">(Avatar Placeholder)</div>
+          <p class="muted">Add an avatar later to gamify identity. Points and badges appear on Progress.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="progress" class="screen" aria-label="Progress">
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Achievements 🏆</h3>
+          <ul>
+            <li>First Quiz Completed</li>
+            <li>7‑day Streak</li>
+            <li>Mastered Linear Equations</li>
+          </ul>
+          <button class="btn" data-nav="leaderboard">View Leaderboard</button>
+        </div>
+        <div class="card">
+          <h3>Success Graph 📈</h3>
+          <p class="muted">(Placeholder chart) – scores trending upward.</p>
+          <div style="height:140px;background:linear-gradient(180deg,#e0f2fe,#fff);border:1px dashed var(--border);border-radius:8px"></div>
+        </div>
+        <div class="card">
+          <h3>Roadmap 🗺</h3>
+          <p class="muted">Jump back to your path.</p>
+          <button class="btn" data-nav="roadmap">Open Roadmap</button>
+        </div>
+      </div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card">
+          <h3>Strengths 🙂</h3>
+          <ul>
+            <li>Exponents & Properties</li>
+            <li>Algebraic Properties</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Focus Areas 🤔</h3>
+          <ul>
+            <li>Quadratic Equations</li>
+            <li>Factoring</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="roadmap" class="screen" aria-label="Roadmap">
+      <div class="card">
+        <h1>Learning Roadmap</h1>
+        <p class="muted">Click a level to start a related quiz.</p>
+        <div class="road" role="list">
+          <button class="node done" style="left:30px;top:40px" data-nav="quiz" aria-label="Level 1: Basics" role="listitem">1</button>
+          <button class="node done" style="left:150px;top:120px" data-nav="quiz" aria-label="Level 2: Properties" role="listitem">2</button>
+          <button class="node" style="left:280px;top:70px" data-nav="quiz" aria-label="Level 3: Solving" role="listitem">3</button>
+          <button class="node lock" style="left:410px;top:140px" data-nav="quiz" aria-label="Level 4: Transformations (locked visual only)" role="listitem">4</button>
+          <button class="node lock" style="left:540px;top:60px" data-nav="quiz" aria-label="Level 5: Factoring" role="listitem">5</button>
+          <button class="node lock" style="left:680px;top:130px" data-nav="quiz" aria-label="Level 6: Systems" role="listitem">6</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="screen" aria-label="Quiz">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <h1 style="margin:0">Quiz 1: Linear Transformations</h1>
+          <div aria-live="polite">Time remaining: <strong id="timer">05:59</strong></div>
+        </div>
+        <p class="muted">Difficulty: Medium · Question 2/10</p>
+        <p><strong>Question:</strong> What is the range and smallest power of <em>f(x) = 1/x + x</em>?</p>
+        <div class="choices" role="group" aria-label="Choices">
+          <label class="choice"><input type="radio" name="q1"> 0 – 5<sup>1</sup></label>
+          <label class="choice"><input type="radio" name="q1"> 0 – 5<sup>-1</sup></label>
+          <label class="choice"><input type="radio" name="q1"> 0 – 5<sup>0</sup></label>
+          <label class="choice"><input type="radio" name="q1"> 0 – 5<sup>3</sup></label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="openCalc" aria-haspopup="dialog" aria-controls="calc">Open Calculator</button>
+          <button class="btn primary" id="submitQuiz">Submit</button>
+          <button class="btn ghost" data-nav="progress">Finish Later</button>
+        </div>
+      </div>
+
+      <!-- Calculator Popover (simple mock) -->
+      <dialog id="calc" class="card" style="max-width:360px">
+        <h3>Calculator (mock)</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+          <button class="btn">7</button><button class="btn">8</button><button class="btn">9</button><button class="btn">÷</button>
+          <button class="btn">4</button><button class="btn">5</button><button class="btn">6</button><button class="btn">×</button>
+          <button class="btn">1</button><button class="btn">2</button><button class="btn">3</button><button class="btn">−</button>
+          <button class="btn">0</button><button class="btn">.</button><button class="btn">=</button><button class="btn">+</button>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:end;gap:8px"><button class="btn" id="closeCalc">Close</button></div>
+      </dialog>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="leaderboard" class="screen" aria-label="Leaderboard">
+      <div class="card">
+        <h1>Leaderboard</h1>
+        <div style="display:flex;gap:6px;margin:8px 0">
+          <button class="btn primary">Global</button>
+          <button class="btn">Class</button>
+        </div>
+        <table aria-describedby="leadNote">
+          <thead>
+            <tr><th>Rank</th><th>Name</th><th>Points</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Neut Tonne</td><td>3012</td></tr>
+            <tr><td>2</td><td>Mama T.</td><td>2832</td></tr>
+            <tr><td>3</td><td>Thomas Edible</td><td>2821</td></tr>
+            <tr><td>4</td><td>Alby Stein</td><td>2753</td></tr>
+            <tr aria-current="true"><td>5</td><td><strong>Me</strong></td><td><strong>2690</strong></td></tr>
+            <tr><td>6</td><td>Ed Gout</td><td>2717</td></tr>
+          </tbody>
+        </table>
+        <p id="leadNote" class="muted">You are highlighted. Keep practicing to climb!</p>
+      </div>
+    </section>
+
+    <!-- DISCUSSIONS -->
+    <section id="discussions" class="screen" aria-label="Discussions">
+      <div class="card">
+        <h1>Discussion Board</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:10px">
+          <div class="stack" style="min-width:220px">
+            <label for="topicFilter">Filter</label>
+            <select id="topicFilter">
+              <option>General</option>
+              <option>Subscribed</option>
+            </select>
+          </div>
+          <div class="stack" style="flex:1">
+            <label for="search">Search</label>
+            <input id="search" type="text" placeholder="Search topics" />
+          </div>
+          <button class="btn primary">New Topic</button>
+        </div>
+        <table>
+          <thead><tr><th>Topic</th><th>Status</th><th>Last Activity</th></tr></thead>
+          <tbody>
+            <tr><td>Question about exponents</td><td>open</td><td>09/27/25</td></tr>
+            <tr><td>Help with this question!</td><td>open</td><td>09/26/25</td></tr>
+            <tr><td>How much time does everyone study?</td><td>closed</td><td>09/24/25</td></tr>
+            <tr><td>How to get all badges fast?</td><td>open</td><td>09/25/25</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+  <footer>Prototype v1 • Navigation only • © MathAid</footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite">Saved!</div>
+
+<script>
+// Basic SPA-like navigation
+const screens=[...document.querySelectorAll('.screen')];
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));location.hash=id;closeMenu();document.getElementById('main').focus?.()}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-nav]');
+  if(el){e.preventDefault();show(el.getAttribute('data-nav'));}
+});
+
+// Menu open/close
+const menuBtn=document.getElementById('menuBtn');
+const menu=document.getElementById('menu');
+function closeMenu(){menu.setAttribute('aria-hidden','true');menuBtn.setAttribute('aria-expanded','false')}
+menuBtn.addEventListener('click',()=>{
+  const open=menu.getAttribute('aria-hidden')==='true';
+  menu.setAttribute('aria-hidden',open?'false':'true');
+  menuBtn.setAttribute('aria-expanded',open?'true':'false');
+});
+
+// Deep-link support
+if(location.hash){const id=location.hash.replace('#','');if(document.getElementById(id))show(id)}
+
+// Profile save toast
+const toast=document.getElementById('toast');
+document.getElementById('saveProfile').addEventListener('click',()=>{toast.textContent='Profile saved';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1500)});
+
+// Quiz mock: open/close calculator + submit
+const calc=document.getElementById('calc');
+document.getElementById('openCalc').addEventListener('click',()=>calc.showModal());
+document.getElementById('closeCalc').addEventListener('click',()=>calc.close());
+document.getElementById('submitQuiz').addEventListener('click',()=>{toast.textContent='Submitted! +10 pts';toast.classList.add('show');setTimeout(()=>{toast.classList.remove('show');show('progress')},900)});
+
+// Tiny countdown (visual only)
+let secs=359;setInterval(()=>{if(!document.getElementById('quiz').classList.contains('active'))return;secs=Math.max(0,secs-1);const m=String(Math.floor(secs/60)).padStart(2,'0');const s=String(secs%60).padStart(2,'0');document.getElementById('timer').textContent=`${m}:${s}`},1000);
+</script>
+</body>
+</html>
